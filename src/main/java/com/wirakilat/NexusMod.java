@@ -58,7 +58,7 @@ public class NexusMod {
         @Override public float getKnockbackResistance() { return 0.1F; }
     };
 
-    static final RegistryObject<Item> HELM = ITEMS.register("helm", () -> new HelmItem(new Item.Properties().stacksTo(1)));
+    static final RegistryObject<Item> HELM = ITEMS.register("helm", () -> new SuitItem(ArmorItem.Type.HELMET));
     static final RegistryObject<Item> CHEST = ITEMS.register("baju", () -> new SuitItem(ArmorItem.Type.CHESTPLATE));
     static final RegistryObject<Item> LEGS = ITEMS.register("seluar", () -> new SuitItem(ArmorItem.Type.LEGGINGS));
     static final RegistryObject<Item> BOOTS = ITEMS.register("but", () -> new SuitItem(ArmorItem.Type.BOOTS));
@@ -70,12 +70,9 @@ public class NexusMod {
         ITEMS.register(bus);
         bus.addListener(this::addCreative);
         Net.register();
-        Net.registerFx();
         Skills.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientKeys.register(bus);
-            ClientCape.register(bus);
-            ClientFx.register();
         }
     }
 
@@ -94,33 +91,6 @@ public class NexusMod {
                 && p.getItemBySlot(EquipmentSlot.CHEST).getItem() == CHEST.get()
                 && p.getItemBySlot(EquipmentSlot.LEGS).getItem() == LEGS.get()
                 && p.getItemBySlot(EquipmentSlot.FEET).getItem() == BOOTS.get();
-    }
-
-    // Bukan ArmorItem supaya model 3D bertanduk dipaparkan atas kepala
-    static class HelmItem extends Item implements Equipable {
-        private final Multimap<Attribute, AttributeModifier> attributes = ImmutableMultimap.of(
-                Attributes.ARMOR, new AttributeModifier(
-                        UUID.fromString("7f1d2c4a-9b3e-4f6a-8c21-5d0a3e9b1c77"),
-                        "Nexus helmet armor", 3, AttributeModifier.Operation.ADDITION));
-
-        HelmItem(Item.Properties properties) {
-            super(properties);
-        }
-
-        @Override
-        public EquipmentSlot getEquipmentSlot() {
-            return EquipmentSlot.HEAD;
-        }
-
-        @Override
-        public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-            return swapWithEquipmentSlot(this, level, player, hand);
-        }
-
-        @Override
-        public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
-            return slot == EquipmentSlot.HEAD ? attributes : super.getDefaultAttributeModifiers(slot);
-        }
     }
 
     static class SuitItem extends ArmorItem {
