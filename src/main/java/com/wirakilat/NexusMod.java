@@ -2,14 +2,10 @@ package com.wirakilat;
 
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -74,9 +70,12 @@ public class NexusMod {
         ITEMS.register(bus);
         bus.addListener(this::addCreative);
         Net.register();
+        Net.registerFx();
+        Skills.register();
         if (FMLEnvironment.dist == Dist.CLIENT) {
             ClientKeys.register(bus);
             ClientCape.register(bus);
+            ClientFx.register();
         }
     }
 
@@ -140,16 +139,14 @@ public class NexusMod {
         }
 
         @Override
-        public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
-            if (level.isClientSide || !(entity instanceof Player p) || entity.tickCount % 20 != 0) return;
-            if (p.getItemBySlot(EquipmentSlot.CHEST) != stack || !fullSet(p)) return;
-            if (!p.hasEffect(MobEffects.NIGHT_VISION)) {
-                p.displayClientMessage(Component.literal("I will protect what remains..."), true);
-            }
-            p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 260, 0, true, false));
-            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 40, 0, true, false));
-            p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 40, 1, true, false));
-            p.addEffect(new MobEffectInstance(MobEffects.JUMP, 40, 1, true, false));
+        public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot slot) {
+            Multimap<Attribute, AttributeModifier> base = super.getDefaultAttributeModifiers(slot);
+            if (getType() != ArmorItem.Type.BOOTS || slot != EquipmentSlot.FEET) return base;
+            return ImmutableMultimap.<Attribute, AttributeModifier>builder().putAll(base)
+                    .put(Attributes.MOVEMENT_SPEED, new AttributeModifier(
+                            UUID.fromString("2b8e6d10-4c57-4a39-9f0e-6a1d7c3b5e42"),
+                            "Nexus boots speed", 0.25, AttributeModifier.Operation.MULTIPLY_TOTAL))
+                    .build();
         }
     }
 }
