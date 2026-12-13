@@ -24,12 +24,16 @@ final class ClientKeys {
         return new KeyMapping("key.wirakilat." + name, InputConstants.Type.KEYSYM, code, "key.categories.wirakilat");
     }
 
+    private static final KeyMapping FPS_KEY = key("fps", GLFW.GLFW_KEY_K);
+
     static void register(IEventBus modBus) {
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             for (KeyMapping key : KEYS) event.register(key);
+            event.register(FPS_KEY);
         });
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
             if (event.phase != TickEvent.Phase.END) return;
+            while (FPS_KEY.consumeClick()) FpsMode.toggle();
             for (int i = 0; i < KEYS.length; i++) {
                 while (KEYS[i].consumeClick()) Net.send(i);
             }
