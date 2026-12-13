@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,10 +20,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import org.joml.Vector3f;
+
 final class Skills {
     private static final int[] COOLDOWN = {20, 30, 60, 40, 40, 300, 160};
     private static final Map<UUID, long[]> READY = new HashMap<>();
-    private static final DustParticleOptions PURPLE = new DustParticleOptions(0x9B3CFF, 1.4F);
+    private static final DustParticleOptions PURPLE = new DustParticleOptions(new Vector3f(0.61F, 0.23F, 1.0F), 1.4F);
 
     static void use(ServerPlayer p, int skill) {
         if (skill < 0 || skill >= COOLDOWN.length || p.isSpectator() || !p.isAlive()) return;
@@ -61,7 +62,7 @@ final class Skills {
     }
 
     private static void hurt(ServerLevel s, ServerPlayer p, LivingEntity e, float amount) {
-        e.hurtServer(s, s.damageSources().indirectMagic(p, p), amount);
+        e.hurt(s.damageSources().indirectMagic(p, p), amount);
     }
 
     private static void dust(ServerLevel s, Vec3 at, int count, double spread) {
@@ -112,7 +113,7 @@ final class Skills {
     private static void thunder(ServerLevel s, ServerPlayer p) {
         HitResult hit = p.pick(48, 1.0F, false);
         if (hit.getType() == HitResult.Type.MISS) return;
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(s, EntitySpawnReason.TRIGGERED);
+        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(s);
         if (bolt == null) return;
         bolt.moveTo(hit.getLocation());
         s.addFreshEntity(bolt);

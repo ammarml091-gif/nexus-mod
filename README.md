@@ -1,6 +1,6 @@
 # Nexus
 
-Mod Forge 1.21.4. Pakai set Nexus Armor penuh, kemudian guna key bind.
+Mod Forge 1.20.1 (47.4.0). Pakai set Nexus Armor penuh, kemudian guna key bind.
 
 | Key | Skill |
 |---|---|

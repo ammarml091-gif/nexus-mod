@@ -28,7 +28,8 @@ final class ClientKeys {
         modBus.addListener((RegisterKeyMappingsEvent event) -> {
             for (KeyMapping key : KEYS) event.register(key);
         });
-        MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent.Post event) -> {
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent event) -> {
+            if (event.phase != TickEvent.Phase.END) return;
             for (int i = 0; i < KEYS.length; i++) {
                 while (KEYS[i].consumeClick()) Net.send(i);
             }
